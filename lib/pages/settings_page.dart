@@ -13,13 +13,10 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  int _keepDays = 7;
-  bool _isCleaning = false;
 
   @override
   void initState() {
     super.initState();
-    _keepDays = widget.clipboardService.keepDays;
     widget.clipboardService.addListener(_onServiceUpdate);
   }
 
@@ -35,32 +32,6 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Future<void> _setKeepDays(int days) async {
-    await widget.clipboardService.setKeepDays(days);
-    setState(() {
-      _keepDays = days;
-    });
-  }
-
-  Future<void> _cleanupExpiredImages() async {
-    setState(() {
-      _isCleaning = true;
-    });
-
-    await widget.clipboardService.cleanupExpiredImages();
-
-    if (mounted) {
-      setState(() {
-        _isCleaning = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('已清理过期图片'),
-          backgroundColor: AppTheme.lightBluePrimary,
-        ),
-      );
-    }
-  }
 
   void _clearAllHistory() {
     showDialog(
@@ -99,10 +70,6 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildStorageCard(currentStorage, progress, maxStorageMB),
-            const SizedBox(height: 16),
-            _buildKeepDaysCard(),
-            const SizedBox(height: 16),
-            _buildCleanupCard(),
             const SizedBox(height: 16),
             _buildAutoStartCard(),
             const SizedBox(height: 16),
@@ -164,120 +131,6 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildKeepDaysCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.lightBluePrimary.withOpacity(0.1),
-            blurRadius: 8,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.image, color: AppTheme.lightBluePrimary),
-              const SizedBox(width: 8),
-              Text(
-                '图片保留天数',
-                style: AppTheme.textStyle(fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Slider(
-                  value: _keepDays.toDouble(),
-                  min: 1,
-                  max: 30,
-                  divisions: 29,
-                  label: '$_keepDays 天',
-                  onChanged: (value) => _setKeepDays(value.toInt()),
-                  activeColor: AppTheme.lightBluePrimary,
-                ),
-              ),
-              SizedBox(
-                width: 50,
-                child: Text(
-                  '$_keepDays 天',
-                  textAlign: TextAlign.center,
-                  style: AppTheme.textStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          Text(
-            '超过 $_keepDays 天的图片将被自动清理',
-            style: AppTheme.textStyle(color: Colors.grey[600], fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCleanupCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.lightBluePrimary.withOpacity(0.1),
-            blurRadius: 8,
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.cleaning_services, color: AppTheme.lightBluePrimary),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '清理过期图片',
-                    style: AppTheme.textStyle(fontWeight: FontWeight.w500),
-                  ),
-                  Text(
-                    '立即清理超过保留天数的图片',
-                    style: AppTheme.textStyle(color: Colors.grey[600], fontSize: 11),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const Spacer(),
-          ElevatedButton.icon(
-            onPressed: _isCleaning ? null : _cleanupExpiredImages,
-            icon: _isCleaning
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.cleaning_services, size: 16),
-            label: const Text('清理'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.lightBluePrimary,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildAutoStartCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -304,7 +157,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           const Spacer(),
-          Switch(
+          const Switch(
             value: false,
             onChanged: null,
             activeColor: AppTheme.lightBluePrimary,

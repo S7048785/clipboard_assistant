@@ -154,6 +154,11 @@ class _MainPageState extends State<MainPage> {
         final item = items[index];
         return
           _buildClipboardItem(item)
+              .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
+              .backgroundColor(Colors.white)
+              .clipRRect(all: 8)
+              .gestures(onTap: () => _copyToClipboard(item.content))
+              .animate(const Duration(milliseconds: 150), Curves.easeOut)
             .decorated(boxShadow: <BoxShadow>[BoxShadow(color: Colors.grey.withAlpha(0x2F),  blurRadius: 8)])
             .padding(horizontal: 18, bottom: 8);
       },
@@ -248,136 +253,102 @@ class _MainPageState extends State<MainPage> {
       ),
     ]
         .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
-        .padding(all: 10)
-        .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
-    .backgroundColor(Colors.white)
-    .clipRRect(all: 8)
-    .gestures(onTap: () => _copyToClipboard(item.content))
-        .animate(const Duration(milliseconds: 150), Curves.easeOut);
+        .padding(all: 10);
   }
 
   /// 构建图片项
   Widget _buildImageItem(ClipboardItem item) {
     final imageBytes = _imageCache[item.id];
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      color: item.isPinned
-          ? AppTheme.lightBlueSecondary.withOpacity(0.3)
-          : Colors.white,
-      elevation: 1,
-      child: InkWell(
-        onTap: () => _showFullImage(item),
-        borderRadius: BorderRadius.circular(8),
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.image,
-                      size: 18, color: AppTheme.lightBluePrimary),
-                  const Gap(8),
-                  Text(
-                    '图片',
-                    style: AppTheme.textStyle(
-                        fontSize: 12, color: Colors.grey[600]),
-                  ),
-                  const Gap(8),
-                  if (item.isPinned)
-                    const Icon(Icons.push_pin,
-                        size: 14, color: AppTheme.lightBluePrimary),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // 图片缩略图
-              Container(
-                height: 80,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: imageBytes != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.memory(
-                          imageBytes,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : const Center(
-                        child: SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    item.getRelativeTime(),
-                    style: AppTheme.textStyle(
-                        fontSize: 11, color: Colors.grey[500]),
-                  ),
-                  // 更多按钮
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert,
-                        size: 18, color: Colors.grey),
-                    padding: EdgeInsets.zero,
-                    offset: const Offset(0, 8),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                    onSelected: (value) {
-                      if (value == 'pin') {
-                        _togglePin(item.id);
-                      } else if (value == 'delete') {
-                        _deleteItem(item.id);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'pin',
-                        child: Row(
-                          children: [
-                            Icon(
-                              item.isPinned
-                                  ? Icons.push_pin
-                                  : Icons.push_pin_outlined,
-                              size: 18,
-                              color: AppTheme.lightBluePrimary,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(item.isPinned ? '取消置顶' : '置顶'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuDivider(),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete, size: 18, color: Colors.red),
-                            SizedBox(width: 8),
-                            Text('删除', style: TextStyle(color: Colors.red)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
+    return <Widget>[
+      <Widget>[
+        const Icon(Icons.image,
+            size: 18, color: AppTheme.lightBluePrimary),
+        const Gap(8),
+        Text(
+          '图片',
+          style: AppTheme.textStyle(
+              fontSize: 12, color: Colors.grey[600]),
         ),
-      ),
-    );
+        const Gap(8),
+        if (item.isPinned)
+          const Icon(Icons.push_pin,
+              size: 14, color: AppTheme.lightBluePrimary),
+      ].toRow(),
+      const Gap(8),
+      // 图片缩略图
+      Styled.widget(child: imageBytes != null
+          ? ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.memory(
+          imageBytes,
+          fit: BoxFit.cover,
+        ),
+      )
+          : const Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      )).decorated(boxShadow: <BoxShadow>[BoxShadow(color: Colors.grey.withAlpha(0x2F), blurRadius: 8)]).constrained(width: double.infinity, height: 100),
+      <Widget>[
+        Text(
+          item.getRelativeTime(),
+          style: AppTheme.textStyle(
+              fontSize: 11, color: Colors.grey[500]),
+        ),
+        // 更多按钮
+        PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert,
+              size: 18, color: Colors.grey),
+          padding: EdgeInsets.zero,
+          offset: const Offset(0, 8),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8)),
+          onSelected: (value) {
+            if (value == 'pin') {
+              _togglePin(item.id);
+            } else if (value == 'delete') {
+              _deleteItem(item.id);
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: 'pin',
+              child: Row(
+                children: [
+                  Icon(
+                    item.isPinned
+                        ? Icons.push_pin
+                        : Icons.push_pin_outlined,
+                    size: 18,
+                    color: AppTheme.lightBluePrimary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(item.isPinned ? '取消置顶' : '置顶'),
+                ],
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem(
+              value: 'delete',
+              child: Row(
+                children: [
+                  Icon(Icons.delete, size: 18, color: Colors.red),
+                  SizedBox(width: 8),
+                  Text('删除', style: TextStyle(color: Colors.red)),
+                ],
+              ),
+            ),
+          ],
+        )
+      ].toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween),
+    ].toColumn(mainAxisAlignment: MainAxisAlignment.start).padding(all: 10)
+        .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
+        .backgroundColor(Colors.white)
+
+        .gestures(onTap: () => _showFullImage(item));
   }
 
   void _showFullImage(ClipboardItem item) {
