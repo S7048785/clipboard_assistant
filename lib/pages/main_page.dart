@@ -8,6 +8,9 @@ import '../models/clipboard_item.dart';
 import '../services/clipboard_service.dart';
 import '../theme/app_theme.dart';
 
+/// 分类类型
+enum ClipboardCategory { all, text, image }
+
 /// 主页面 - 剪切板历史列表
 class MainPage extends StatefulWidget {
   final ClipboardService clipboardService;
@@ -26,12 +29,14 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  ClipboardCategory _selectedCategory = ClipboardCategory.all;
   final Map<String, Uint8List> _imageCache = {};
 
   @override
   void initState() {
     super.initState();
     widget.clipboardService.addListener(_onServiceUpdate);
+    _preloadImages();
   }
 
   @override
@@ -67,13 +72,28 @@ class _MainPageState extends State<MainPage> {
   }
 
   List<ClipboardItem> get _filteredItems {
+    List<ClipboardItem> items;
+
+    // 先按搜索筛选
     if (_searchQuery.isEmpty) {
-      return widget.clipboardService.items;
+      items = widget.clipboardService.items;
+    } else {
+      items = widget.clipboardService.search(_searchQuery);
     }
-    return widget.clipboardService.search(_searchQuery);
+
+    // 再按分类筛选
+    switch (_selectedCategory) {
+      case ClipboardCategory.all:
+        return items;
+      case ClipboardCategory.text:
+        return items.where((item) => !item.isImage).toList();
+      case ClipboardCategory.image:
+        return items.where((item) => item.isImage).toList();
+    }
   }
 
   Future<void> _copyToClipboard(String content) async {
+    print('Copying to clipboard: $content');
     await widget.clipboardService.copyToClipboard(content);
   }
 
@@ -93,11 +113,56 @@ class _MainPageState extends State<MainPage> {
     return Material(
       color: AppTheme.lightTheme.scaffoldBackgroundColor,
       child: <Widget>[
+        // 分类筛选栏
+        _buildCategoryFilter(),
         // 搜索框（根据状态显示/隐藏）
         if (widget.showSearch) _buildSearchBar(),
         // 历史记录列表
         _buildClipboardList(items).padding(vertical: 12).expanded()
       ].toColumn(),
+    );
+  }
+
+  /// 构建分类筛选栏
+  Widget _buildCategoryFilter() {
+    return <Widget>[
+      _buildCategoryChip('全部', ClipboardCategory.all),
+      const Gap(8),
+      _buildCategoryChip('文本', ClipboardCategory.text),
+      const Gap(8),
+      _buildCategoryChip('图片', ClipboardCategory.image)
+    ].toRow().padding(horizontal: 12, vertical: 8).backgroundColor(Colors.white);
+  }
+
+  /// 构建分类标签
+  Widget _buildCategoryChip(String label, ClipboardCategory category) {
+    final isSelected = _selectedCategory == category;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _selectedCategory = category;
+          });
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppTheme.lightBluePrimary
+                : AppTheme.lightBlueSecondary.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: isSelected ? Colors.white : AppTheme.lightBluePrimary,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -152,14 +217,9 @@ class _MainPageState extends State<MainPage> {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return
-          _buildClipboardItem(item)
-              .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
-              .backgroundColor(Colors.white)
-              .clipRRect(all: 8)
-              .gestures(onTap: () => _copyToClipboard(item.content))
-              .animate(const Duration(milliseconds: 150), Curves.easeOut)
-            .decorated(boxShadow: <BoxShadow>[BoxShadow(color: Colors.grey.withAlpha(0x2F),  blurRadius: 8)])
+        return _buildClipboardItem(item)
+            .animate(const Duration(milliseconds: 150), Curves.easeOut)
+            .decorated(boxShadow: <BoxShadow>[BoxShadow(color: Colors.grey.withAlpha(0x2F), blurRadius: 8)])
             .padding(horizontal: 18, bottom: 8);
       },
     );
@@ -168,9 +228,9 @@ class _MainPageState extends State<MainPage> {
   /// 构建剪切板项
   Widget _buildClipboardItem(ClipboardItem item) {
     if (item.isImage) {
-      return _buildImageItem(item);
+      return _buildImageItem(item).gestures(onTap: () => _showFullImage(item));
     }
-    return _buildTextItem(item);
+    return _buildTextItem(item).gestures(onTap: () => _copyToClipboard(item.content));
   }
 
   /// 构建文本项
@@ -253,7 +313,10 @@ class _MainPageState extends State<MainPage> {
       ),
     ]
         .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
-        .padding(all: 10);
+        .padding(all: 10)
+        .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
+        .backgroundColor(Colors.white)
+        .clipRRect(all: 8);
   }
 
   /// 构建图片项
@@ -346,9 +409,7 @@ class _MainPageState extends State<MainPage> {
       ].toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween),
     ].toColumn(mainAxisAlignment: MainAxisAlignment.start).padding(all: 10)
         .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
-        .backgroundColor(Colors.white)
-
-        .gestures(onTap: () => _showFullImage(item));
+        .backgroundColor(Colors.white);
   }
 
   void _showFullImage(ClipboardItem item) {
@@ -358,37 +419,42 @@ class _MainPageState extends State<MainPage> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppBar(
-              title: const Text('图片预览'),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.content_copy),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _copyImageToClipboard(item);
-                  },
-                  tooltip: '复制图片',
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _deleteItem(item.id);
-                  },
-                  tooltip: '删除',
-                ),
-              ],
-            ),
-            InteractiveViewer(
-              child: Image.memory(
-                imageBytes,
-                fit: BoxFit.contain,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 500),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                title: const Text('图片预览'),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.content_copy),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _copyImageToClipboard(item);
+                    },
+                    tooltip: '复制图片',
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _deleteItem(item.id);
+                    },
+                    tooltip: '删除',
+                  ),
+                ],
               ),
-            ),
-          ],
+              Expanded(
+                child: InteractiveViewer(
+                  child: Image.memory(
+                    imageBytes,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

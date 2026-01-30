@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:pasteboard/pasteboard.dart';
 import '../models/clipboard_item.dart';
+import 'settings_service.dart';
 
 /// 存储配置
 class StorageConfig {
@@ -14,8 +15,14 @@ class StorageConfig {
   static const int _defaultKeepDays = 7; // 默认保留7天
 
   static Future<Directory> _getConfigDirectory() async {
+    // 获取自定义路径或使用默认路径
+    final customPath = SettingsService.customStoragePath;
     final String configPath;
+    if (customPath != null && customPath.isNotEmpty) {
+      configPath = customPath;
+    } else {
       configPath = Platform.environment['APPDATA'] ?? '';
+    }
 
     final configDir = Directory(path.join(configPath, _configFolder));
     if (!await configDir.exists()) {
@@ -83,6 +90,11 @@ class ClipboardService {
     for (final callback in _listeners) {
       callback();
     }
+  }
+
+  /// 更新存储信息（供外部调用）
+  void updateStorageInfo() {
+    _updateStorageInfo();
   }
 
   // ============ 历史记录相关 ============
@@ -242,6 +254,7 @@ class ClipboardService {
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     final imagePath = await ImageStorage.saveImage(imageBytes, id);
 
+    print('Image saved to $imagePath');
     final newItem = ClipboardItem(
       id: id,
       type: ClipboardType.image,
@@ -301,14 +314,22 @@ class ClipboardService {
 
   /// 复制文本到系统剪切板
   Future<void> copyToClipboard(String content) async {
-    unawaited(Pasteboard.text);
-    _lastClipboardContent = content;
+    try {
+      Pasteboard.writeText(content);
+      _lastClipboardContent = content;
+    } catch (e) {
+      // 忽略错误
+    }
   }
 
   /// 复制图片到系统剪切板
   Future<void> copyImageToClipboard(Uint8List imageBytes) async {
-    unawaited(Pasteboard.image);
-    _lastClipboardContent = _getImageHash(imageBytes);
+    try {
+      await Pasteboard.writeImage(imageBytes);
+      _lastClipboardContent = _getImageHash(imageBytes);
+    } catch (e) {
+      // 忽略错误
+    }
   }
 
   /// 搜索记录

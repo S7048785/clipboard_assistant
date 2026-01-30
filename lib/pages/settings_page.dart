@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../services/clipboard_service.dart';
+import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 
 /// 设置页面
@@ -13,17 +15,32 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  final TextEditingController _storagePathController = TextEditingController();
+  String _storagePathDisplay = '';
 
   @override
   void initState() {
     super.initState();
     widget.clipboardService.addListener(_onServiceUpdate);
+    // 注册存储路径变化监听
+    SettingsService.setOnStoragePathChanged(_onStoragePathChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadStoragePath().then((_) {
+        if (mounted) setState(() {});
+      });
+    });
   }
 
   @override
   void dispose() {
     widget.clipboardService.removeListener(_onServiceUpdate);
+    SettingsService.setOnStoragePathChanged(null);
+    _storagePathController.dispose();
     super.dispose();
+  }
+
+  void _onStoragePathChanged() {
+    widget.clipboardService.updateStorageInfo();
   }
 
   void _onServiceUpdate() {
@@ -32,6 +49,15 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  Future<void> _loadStoragePath() async {
+    final customPath = SettingsService.customStoragePath;
+    if (customPath != null && customPath.isNotEmpty) {
+      _storagePathDisplay = customPath;
+    } else {
+      _storagePathDisplay = await SettingsService.getDefaultConfigPath();
+    }
+    _storagePathController.text = customPath ?? '';
+  }
 
   void _clearAllHistory() {
     showDialog(
@@ -56,6 +82,26 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Future<void> _selectStoragePath() async {
+    final directory = await showDirectoryPicker(
+      context,
+      initialDirectory: _storagePathController.text,
+    );
+    if (directory != null) {
+      await SettingsService.setCustomStoragePath(directory.path);
+      await _loadStoragePath();
+      setState(() {
+      });
+    }
+  }
+
+  Future<Directory?> showDirectoryPicker(BuildContext context, {String? initialDirectory}) async {
+    return await showDialog<Directory>(
+      context: context,
+      builder: (context) => DirectoryPickerDialog(initialPath: initialDirectory),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentStorage = widget.clipboardService.currentStorageBytes;
@@ -70,6 +116,8 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildStorageCard(currentStorage, progress, maxStorageMB),
+            const SizedBox(height: 16),
+            _buildStoragePathCard(),
             const SizedBox(height: 16),
             _buildAutoStartCard(),
             const SizedBox(height: 16),
@@ -131,6 +179,102 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Widget _buildStoragePathCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.lightBluePrimary.withOpacity(0.1),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.folder, color: AppTheme.lightBluePrimary),
+              const SizedBox(width: 8),
+              Text(
+                '存储路径',
+                style: AppTheme.textStyle(fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppTheme.lightBlueSecondary.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              _storagePathDisplay,
+              style: AppTheme.textStyle(fontSize: 12, color: Colors.grey[700]),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              SizedBox(
+                width: 100,
+                child: OutlinedButton.icon(
+                  onPressed: _selectStoragePath,
+                  icon: const Icon(Icons.folder_open, size: 14),
+                  label: const Text('选择', style: TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.lightBluePrimary,
+                    side: const BorderSide(color: AppTheme.lightBluePrimary),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 70,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    await SettingsService.setCustomStoragePath(null);
+                    await _loadStoragePath();
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.restore, size: 14),
+                  label: const Text('默认', style: TextStyle(fontSize: 12)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.lightBlueSecondary,
+                    foregroundColor: AppTheme.lightBluePrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 70,
+                child: ElevatedButton.icon(
+                  onPressed: () => SettingsService.openStorageFolder(),
+                  icon: const Icon(Icons.open_in_new, size: 14),
+                  label: const Text('打开', style: TextStyle(fontSize: 12)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAutoStartCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -160,7 +304,7 @@ class _SettingsPageState extends State<SettingsPage> {
           const Switch(
             value: false,
             onChanged: null,
-            activeColor: AppTheme.lightBluePrimary,
+            activeThumbColor: AppTheme.lightBluePrimary,
           ),
         ],
       ),
@@ -204,6 +348,89 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 目录选择对话框
+class DirectoryPickerDialog extends StatefulWidget {
+  final String? initialPath;
+
+  const DirectoryPickerDialog({super.key, this.initialPath});
+
+  @override
+  State<DirectoryPickerDialog> createState() => _DirectoryPickerDialogState();
+}
+
+class _DirectoryPickerDialogState extends State<DirectoryPickerDialog> {
+  late TextEditingController _pathController;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _pathController = TextEditingController(text: widget.initialPath ?? '');
+  }
+
+  @override
+  void dispose() {
+    _pathController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('选择存储路径'),
+      content: SizedBox(
+        width: 400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _pathController,
+              decoration: InputDecoration(
+                labelText: '文件夹路径',
+                hintText: '例如: D:\\MyClipboard',
+                errorText: _errorMessage,
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '选择或输入自定义存储路径',
+              style: AppTheme.textStyle(fontSize: 12, color: Colors.grey[500]),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final path = _pathController.text.trim();
+            if (path.isEmpty) {
+              setState(() {
+                _errorMessage = '路径不能为空';
+              });
+              return;
+            }
+            final directory = Directory(path);
+            if (!directory.existsSync()) {
+              setState(() {
+                _errorMessage = '文件夹不存在';
+              });
+              return;
+            }
+            Navigator.pop(context, directory);
+          },
+          child: const Text('确定'),
+        ),
+      ],
     );
   }
 }

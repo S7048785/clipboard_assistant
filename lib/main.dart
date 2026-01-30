@@ -8,6 +8,7 @@ import 'package:window_manager/window_manager.dart';
 import 'theme/app_theme.dart';
 import 'services/clipboard_service.dart';
 import 'services/tray_service.dart';
+import 'services/settings_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,9 @@ void main() async {
   // 初始化系统托盘
   final trayService = TrayService();
   await trayService.init();
+
+  // 初始化设置服务
+  await SettingsService.init();
 
   // 配置窗口选项（关键！）
   const windowOptions = WindowOptions(
