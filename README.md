@@ -1,16 +1,37 @@
-# assistant
+# Clipboard Assistant
 
-A new Flutter project.
+一个 Windows 平台桌面端剪切板管理工具，支持文本和图片历史记录管理。
 
-## Getting Started
+## 功能特性
 
-This project is a starting point for a Flutter application.
+- **剪切板监控** - 自动记录系统剪切板内容
+- **文本支持** - 保存文本内容，支持搜索和筛选
+- **图片支持** - 记录剪切板图片，支持预览
+- **分类筛选** - 快速筛选全部/文本/图片
+- **置顶功能** - 重要内容可置顶显示
+- **历史清除** - 一键清除所有历史记录
+- **自定义存储** - 可配置数据存储路径
+- **系统托盘** - 最小化到托盘运行
+- **透明窗口** - 支持无边框透明窗口
 
-A few resources to get you started if this is your first Flutter project:
+## 技术栈
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- Flutter + window_manager + tray_manager + pasteboard + styled_widget
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 项目截图
+| <img src="./readme_assets/ScreenShot_2026-01-30_220058_694.png" alt=""  /> | <img src="./readme_assets/ScreenShot_2026-01-30_220151_487.png" alt="" />  |  |
+|----------------------------------------------------------------------------| --------------------------------------- | -------------------------------------- |
+|                                     |  ||
+
+## 快速开始
+
+```bash
+flutter pub get
+flutter run -d windows
+```
+
+## 构建
+
+```bash
+flutter build windows --release
+```
