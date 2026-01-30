@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import '../../../theme/app_theme.dart';
 
 /// 存储占用卡片组件
@@ -41,7 +42,7 @@ class StorageCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const Gap(12),
           LinearProgressIndicator(
             value: progress,
             backgroundColor: AppTheme.lightBlueSecondary.withOpacity(0.3),
