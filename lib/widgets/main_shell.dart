@@ -92,9 +92,9 @@ class _MainShellState extends State<MainShell> with WindowListener {
         constraints: const BoxConstraints.tightFor(width: 36, height: 36),
         padding: EdgeInsets.zero,
         focusColor: Colors.transparent,
-        hoverColor: Colors.white.withOpacity(0.1),
-        highlightColor: Colors.white.withOpacity(0.2),
-        splashColor: Colors.white.withOpacity(0.3),
+        hoverColor: Colors.white.withAlpha(0x19),
+        highlightColor: Colors.white.withAlpha(0x33),
+        splashColor: Colors.white.withAlpha(0x4c),
       ),
       // 设置按钮
       IconButton(

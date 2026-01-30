@@ -30,7 +30,7 @@ class StorageCard extends StatelessWidget {
       const Gap(12),
       LinearProgressIndicator(
         value: progress,
-        backgroundColor: AppTheme.lightBlueSecondary.withOpacity(0.3),
+        backgroundColor: AppTheme.lightBlueSecondary.withAlpha(0x4c),
         valueColor:
         const AlwaysStoppedAnimation<Color>(AppTheme.lightBluePrimary),
         minHeight: 8,

@@ -25,7 +25,7 @@ class TextSearchBar extends StatelessWidget {
         prefixIcon:
         const Icon(Icons.search, color: AppTheme.lightBluePrimary),
         filled: true,
-        fillColor: AppTheme.lightBlueSecondary.withOpacity(0.2),
+        fillColor: AppTheme.lightBlueSecondary.withAlpha(0x33),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide.none,

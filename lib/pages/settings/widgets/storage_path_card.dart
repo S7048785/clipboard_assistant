@@ -40,7 +40,7 @@ class _StoragePathCardState extends State<StoragePathCard> {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ).padding(horizontal: 12, vertical: 10).decorated(
-          color: AppTheme.lightBlueSecondary.withOpacity(0.2),
+          color: AppTheme.lightBlueSecondary.withAlpha(0x33),
           borderRadius: BorderRadius.circular(8)),
       const Gap(12),
       [
@@ -78,7 +78,7 @@ class _StoragePathCardState extends State<StoragePathCard> {
     ].toColumn(crossAxisAlignment: CrossAxisAlignment.start).padding(all: 16).decorated(color: Colors.white,
         borderRadius: BorderRadius.circular(12), boxShadow: [
           BoxShadow(
-            color: AppTheme.lightBluePrimary.withOpacity(0.1),
+            color: AppTheme.lightBluePrimary.withAlpha(0x19),
             blurRadius: 8,
           ),
         ]);
