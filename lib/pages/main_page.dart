@@ -93,8 +93,14 @@ class _MainPageState extends State<MainPage> {
   }
 
   Future<void> _copyToClipboard(String content) async {
-    print('Copying to clipboard: $content');
     await widget.clipboardService.copyToClipboard(content);
+  }
+
+  Future<void> _copyImageToClipboard(ClipboardItem item) async {
+    final bytes = _imageCache[item.id];
+    if (bytes != null) {
+      await widget.clipboardService.copyImageToClipboard(bytes);
+    }
   }
 
   void _togglePin(String id) {
@@ -460,18 +466,4 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Future<void> _copyImageToClipboard(ClipboardItem item) async {
-    final imageBytes = _imageCache[item.id];
-    if (imageBytes == null) return;
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('图片复制功能需要额外配置'),
-          backgroundColor: AppTheme.lightBluePrimary,
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
-  }
 }
