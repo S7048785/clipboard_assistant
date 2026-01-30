@@ -2,6 +2,7 @@
 import 'package:clipboard_assistant/pages/main_page.dart';
 import 'package:clipboard_assistant/pages/settings_page.dart';
 import 'package:clipboard_assistant/services/clipboard_service.dart';
+import 'package:clipboard_assistant/services/tray_service.dart';
 import 'package:clipboard_assistant/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
@@ -10,7 +11,7 @@ import 'package:window_manager/window_manager.dart';
 class MainShell extends StatefulWidget {
   final ClipboardService clipboardService;
 
-  const MainShell({super.key, required this.clipboardService});
+  const MainShell({super.key, required this.clipboardService, required TrayService trayService});
 
   @override
   State<MainShell> createState() => _MainShellState();

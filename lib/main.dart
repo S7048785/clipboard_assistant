@@ -7,12 +7,17 @@ import 'package:window_manager/window_manager.dart';
 
 import 'theme/app_theme.dart';
 import 'services/clipboard_service.dart';
+import 'services/tray_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 必须先确保 window_manager 初始化
   await windowManager.ensureInitialized();
+
+  // 初始化系统托盘
+  final trayService = TrayService();
+  await trayService.init();
 
   // 配置窗口选项（关键！）
   const windowOptions = WindowOptions(
@@ -43,7 +48,10 @@ void main() async {
   final clipboardService = ClipboardService();
   await clipboardService.init();
 
-  runApp(ClipboardAssistantApp(clipboardService: clipboardService));
+  runApp(ClipboardAssistantApp(
+    clipboardService: clipboardService,
+    trayService: trayService,
+  ));
 }
 
 /// 设置失去焦点时自动最小化
@@ -59,22 +67,36 @@ Future<void> _setupBlurOnFocusLost() async {
         // 收到焦点丢失消息，最小化窗口
         await windowManager.minimize();
       }
+      return null;
     });
   }
 }
 
-class ClipboardAssistantApp extends StatelessWidget {
+class ClipboardAssistantApp extends StatefulWidget {
   final ClipboardService clipboardService;
+  final TrayService trayService;
 
-  const ClipboardAssistantApp({super.key, required this.clipboardService});
+  const ClipboardAssistantApp({
+    super.key,
+    required this.clipboardService,
+    required this.trayService,
+  });
 
+  @override
+  State<ClipboardAssistantApp> createState() => _ClipboardAssistantAppState();
+}
+
+class _ClipboardAssistantAppState extends State<ClipboardAssistantApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Clipboard Assistant',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: MainShell(clipboardService: clipboardService),
+      home: MainShell(
+        clipboardService: widget.clipboardService,
+        trayService: widget.trayService,
+      ),
     );
   }
 }
