@@ -1,6 +1,6 @@
 
-import 'package:clipboard_assistant/pages/main_page.dart';
-import 'package:clipboard_assistant/pages/settings_page.dart';
+import 'package:clipboard_assistant/pages/main/main_page.dart';
+import 'package:clipboard_assistant/pages/settings/settings_page.dart';
 import 'package:clipboard_assistant/services/clipboard_service.dart';
 import 'package:clipboard_assistant/services/tray_service.dart';
 import 'package:clipboard_assistant/theme/app_theme.dart';
