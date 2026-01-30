@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
+import 'package:pasteboard/pasteboard.dart';
 import '../models/clipboard_item.dart';
 
 /// 存储配置
@@ -176,17 +177,34 @@ class ClipboardService {
   /// 检查剪切板内容并更新
   Future<void> _checkClipboard() async {
     try {
-      // 检查文本
-      final textData = await Clipboard.getData(Clipboard.kTextPlain);
-      if (textData != null && textData.text != null && textData.text!.isNotEmpty) {
-        if (textData.text != _lastClipboardContent) {
-          _lastClipboardContent = textData.text!;
-          await addTextItem(textData.text!);
+      // 使用 pasteboard 插件检测图片
+      final Uint8List? imageBytes = await Pasteboard.image;
+      if (imageBytes != null) {
+        // 检测到图片
+        final String imageHash = _getImageHash(imageBytes);
+        if (imageHash != _lastClipboardContent) {
+          _lastClipboardContent = imageHash;
+          await addImageItem(imageBytes);
+        }
+        return;
+      }
+
+      // 使用 pasteboard 插件检测文本
+      final String? text = await Pasteboard.text;
+      if (text != null && text.isNotEmpty) {
+        if (text != _lastClipboardContent) {
+          _lastClipboardContent = text;
+          await addTextItem(text);
         }
       }
     } catch (e) {
       // 忽略剪贴板访问错误
     }
+  }
+
+  /// 计算图片哈希值用于去重
+  String _getImageHash(Uint8List bytes) {
+    return 'image:${bytes.length}';
   }
 
   // ============ 业务操作 ============
@@ -283,8 +301,14 @@ class ClipboardService {
 
   /// 复制文本到系统剪切板
   Future<void> copyToClipboard(String content) async {
-    await Clipboard.setData(ClipboardData(text: content));
+    unawaited(Pasteboard.text);
     _lastClipboardContent = content;
+  }
+
+  /// 复制图片到系统剪切板
+  Future<void> copyImageToClipboard(Uint8List imageBytes) async {
+    unawaited(Pasteboard.image);
+    _lastClipboardContent = _getImageHash(imageBytes);
   }
 
   /// 搜索记录

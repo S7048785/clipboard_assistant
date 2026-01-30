@@ -249,13 +249,14 @@ class _MainPageState extends State<MainPage> {
     ]
         .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
         .padding(all: 10)
-        .ripple(splashColor: Colors.grey.shade200)
+        .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
     .backgroundColor(Colors.white)
     .clipRRect(all: 8)
     .gestures(onTap: () => _copyToClipboard(item.content))
         .animate(const Duration(milliseconds: 150), Curves.easeOut);
   }
 
+  /// 构建图片项
   Widget _buildImageItem(ClipboardItem item) {
     final imageBytes = _imageCache[item.id];
 
@@ -279,13 +280,13 @@ class _MainPageState extends State<MainPage> {
                 children: [
                   const Icon(Icons.image,
                       size: 18, color: AppTheme.lightBluePrimary),
-                  const SizedBox(width: 8),
+                  const Gap(8),
                   Text(
                     '图片',
                     style: AppTheme.textStyle(
                         fontSize: 12, color: Colors.grey[600]),
                   ),
-                  const SizedBox(width: 8),
+                  const Gap(8),
                   if (item.isPinned)
                     const Icon(Icons.push_pin,
                         size: 14, color: AppTheme.lightBluePrimary),
@@ -305,7 +306,7 @@ class _MainPageState extends State<MainPage> {
                         borderRadius: BorderRadius.circular(8),
                         child: Image.memory(
                           imageBytes,
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                         ),
                       )
                     : const Center(
