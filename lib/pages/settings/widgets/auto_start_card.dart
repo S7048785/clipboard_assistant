@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:styled_widget/styled_widget.dart';
 import '../../../theme/app_theme.dart';
 
 /// 开机自启卡片组件
@@ -14,39 +16,27 @@ class AutoStartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.lightBluePrimary.withOpacity(0.1),
-            blurRadius: 8,
-          ),
-        ],
+    return  [
+      [
+        const Icon(Icons.power_settings_new,
+            color: AppTheme.lightBluePrimary),
+        const Gap(8),
+        Text(
+          '开机自启',
+          style: AppTheme.textStyle(fontWeight: FontWeight.w500),
+        ),
+      ].toRow(),
+      const Spacer(),
+      Switch(
+        value: value,
+        onChanged: onChanged,
+        activeThumbColor: AppTheme.lightBluePrimary,
       ),
-      child: Row(
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.power_settings_new,
-                  color: AppTheme.lightBluePrimary),
-              const SizedBox(width: 8),
-              Text(
-                '开机自启',
-                style: AppTheme.textStyle(fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-          const Spacer(),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeColor: AppTheme.lightBluePrimary,
-          ),
-        ],
+    ].toRow().padding(all: 16).decorated(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: [
+      BoxShadow(
+        color: AppTheme.lightBluePrimary.withAlpha(0x19), // 转十六进制
+        blurRadius: 8,
       ),
-    );
+    ]);
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:styled_widget/styled_widget.dart';
 import '../../../models/clipboard_item.dart';
 
 /// 图片预览对话框
@@ -20,37 +21,29 @@ class ImagePreviewDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 500),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppBar(
-              title: const Text('图片预览'),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.content_copy),
-                  onPressed: onCopyImage,
-                  tooltip: '复制图片',
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: onDelete,
-                  tooltip: '删除',
-                ),
-              ],
+      child: [
+        AppBar(
+          title: const Text('图片预览'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.content_copy),
+              onPressed: onCopyImage,
+              tooltip: '复制图片',
             ),
-            Expanded(
-              child: InteractiveViewer(
-                child: Image.memory(
-                  imageBytes,
-                  fit: BoxFit.contain,
-                ),
-              ),
+            IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: onDelete,
+              tooltip: '删除',
             ),
           ],
         ),
-      ),
+        InteractiveViewer(
+          child: Image.memory(
+            imageBytes,
+            fit: BoxFit.contain,
+          ),
+        ).expanded(),
+      ].toColumn(mainAxisSize: MainAxisSize.min).constrained(height: 500),
     );
   }
 

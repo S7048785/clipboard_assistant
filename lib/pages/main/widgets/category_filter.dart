@@ -30,28 +30,18 @@ class CategoryFilter extends StatelessWidget {
 
   Widget _buildCategoryChip(String label, ClipboardCategory category) {
     final isSelected = selectedCategory == category;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => onCategorySelected(category),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppTheme.lightBluePrimary
-                : AppTheme.lightBlueSecondary.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: isSelected ? Colors.white : AppTheme.lightBluePrimary,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              fontSize: 13,
-            ),
-          ),
-        ),
+    return Text(
+      label,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        color: isSelected ? Colors.white : AppTheme.lightBluePrimary,
+        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+        fontSize: 13,
       ),
-    );
+    ).padding(vertical: 8).decorated(color: isSelected
+        ? AppTheme.lightBluePrimary
+        : AppTheme.lightBlueSecondary.withAlpha(0x3F), borderRadius: BorderRadius.circular(8)).gestures(
+      onTap: () => onCategorySelected(category),
+    ).expanded();
   }
 }

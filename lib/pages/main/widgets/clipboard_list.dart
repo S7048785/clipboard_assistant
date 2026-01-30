@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:styled_widget/styled_widget.dart';
 import '../../../models/clipboard_item.dart';
 import '../../../theme/app_theme.dart';
@@ -39,7 +40,7 @@ class ClipboardList extends StatelessWidget {
           size: 48,
           color: AppTheme.lightBluePrimary.withAlpha(0x80),
         ),
-        const SizedBox(height: 16),
+        const Gap(16),
         Text(
           searchQuery.isEmpty ? '暂无剪切板记录' : '未找到匹配的内容',
           style: AppTheme.textStyle(color: Colors.grey[500]),

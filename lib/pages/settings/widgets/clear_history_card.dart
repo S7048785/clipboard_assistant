@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:styled_widget/styled_widget.dart';
 import '../../../theme/app_theme.dart';
 
 /// 清除历史记录卡片组件
@@ -12,43 +14,31 @@ class ClearHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.lightBluePrimary.withOpacity(0.1),
-            blurRadius: 8,
-          ),
-        ],
+    return [
+      [
+        const Icon(Icons.delete_sweep, color: Colors.red),
+        const Gap(8),
+        Text(
+          '清除历史记录',
+          style: AppTheme.textStyle(fontWeight: FontWeight.w500),
+        ),
+      ].toRow(),
+      const Spacer(),
+      ElevatedButton.icon(
+        onPressed: onClear,
+        icon: const Icon(Icons.delete, size: 16),
+        label: const Text('清除'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red,
+          foregroundColor: Colors.white,
+        ),
       ),
-      child: Row(
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.delete_sweep, color: Colors.red),
-              const SizedBox(width: 8),
-              Text(
-                '清除历史记录',
-                style: AppTheme.textStyle(fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-          const Spacer(),
-          ElevatedButton.icon(
-            onPressed: onClear,
-            icon: const Icon(Icons.delete, size: 16),
-            label: const Text('清除'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ],
+    ].toRow().padding(all: 16).decorated(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: [
+      BoxShadow(
+        color: AppTheme.lightBluePrimary.withAlpha(0x19),
+        blurRadius: 8,
       ),
-    );
+    ]);
   }
 }
 

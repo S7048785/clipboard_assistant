@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:styled_widget/styled_widget.dart';
 import '../../../theme/app_theme.dart';
 
 /// 目录选择对话框
@@ -32,29 +34,23 @@ class _DirectoryPickerDialogState extends State<DirectoryPickerDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('选择存储路径'),
-      content: SizedBox(
-        width: 400,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _pathController,
-              decoration: InputDecoration(
-                labelText: '文件夹路径',
-                hintText: '例如: D:\\MyClipboard',
-                errorText: _errorMessage,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '选择或输入自定义存储路径',
-              style: AppTheme.textStyle(fontSize: 12, color: Colors.grey[500]),
-            ),
-          ],
+      content: [
+        TextField(
+          controller: _pathController,
+          decoration: InputDecoration(
+            labelText: '文件夹路径',
+            hintText: '例如: D:\\MyClipboard',
+            errorText: _errorMessage,
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
         ),
-      ),
+        const Gap(8),
+        Text(
+          '选择或输入自定义存储路径',
+          style: AppTheme.textStyle(fontSize: 12, color: Colors.grey[500]),
+        ),
+      ].toColumn(mainAxisSize: MainAxisSize.min).constrained(width: 400),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
