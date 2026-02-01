@@ -3,13 +3,14 @@ import 'package:clipboard_assistant/pages/main/widgets/search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:styled_widget/styled_widget.dart';
+
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../models/clipboard_item.dart';
 import '../../services/clipboard_service.dart';
 import '../../theme/app_theme.dart';
 import 'widgets/category_filter.dart';
 import 'widgets/clipboard_list.dart';
 import 'widgets/image_preview_dialog.dart';
-
 
 /// 主页面 - 剪切板历史列表
 class MainPage extends StatefulWidget {
@@ -142,14 +143,17 @@ class _MainPageState extends State<MainPage> {
           },
         ),
         if (widget.showSearch)
-          TextSearchBar(
+          AnimateWidgetExtensions(TextSearchBar(
             controller: _searchController,
             onChanged: (value) {
               setState(() {
                 _searchQuery = value;
               });
             },
-          ),
+          )).animate(effects: [
+            const FadeEffect(curve: Curves.easeInOut),
+            const MoveEffect(duration: Duration(milliseconds: 200))
+          ]),
         ClipboardList(
           items: items,
           searchQuery: _searchQuery,
@@ -160,7 +164,7 @@ class _MainPageState extends State<MainPage> {
           onTogglePin: _togglePin,
           onDelete: _deleteItem,
         ).padding(vertical: 12).expanded()
-      ].toColumn(),
+      ].toColumn(crossAxisAlignment: CrossAxisAlignment.start),
     );
   }
 }

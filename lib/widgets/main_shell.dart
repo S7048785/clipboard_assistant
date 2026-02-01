@@ -1,17 +1,20 @@
-
 import 'package:clipboard_assistant/pages/main/main_page.dart';
 import 'package:clipboard_assistant/pages/settings/settings_page.dart';
 import 'package:clipboard_assistant/services/clipboard_service.dart';
 import 'package:clipboard_assistant/services/tray_service.dart';
 import 'package:clipboard_assistant/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'package:window_manager/window_manager.dart';
 
 class MainShell extends StatefulWidget {
   final ClipboardService clipboardService;
 
-  const MainShell({super.key, required this.clipboardService, required TrayService trayService});
+  const MainShell(
+      {super.key,
+      required this.clipboardService,
+      required TrayService trayService});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -20,6 +23,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WindowListener {
   bool _isSettingsPage = false;
   bool _showSearch = false;
+  final PageController _pageController = PageController(initialPage: 0);
 
   @override
   void initState() {
@@ -55,14 +59,16 @@ class _MainShellState extends State<MainShell> with WindowListener {
       // 自定义标题栏
       _buildCustomTitleBar(),
       // 内容区域
-      Styled.widget(
-          child: _isSettingsPage
-              ? SettingsPage(clipboardService: widget.clipboardService)
-              : MainPage(
+      PageView(
+        controller: _pageController,
+        children: [
+          MainPage(
             clipboardService: widget.clipboardService,
             showSearch: _showSearch,
-          ))
-          .expanded()
+          ),
+          SettingsPage(clipboardService: widget.clipboardService)
+        ],
+      ).expanded()
     ].toColumn().clipRRect(all: 15);
   }
 
@@ -107,6 +113,11 @@ class _MainShellState extends State<MainShell> with WindowListener {
           setState(() {
             _isSettingsPage = !_isSettingsPage;
           });
+          _pageController.animateToPage(
+            _isSettingsPage ? 0 : 1,
+            duration: 300.ms,
+            curve: Curves.easeInOut,
+          );
         },
         constraints: const BoxConstraints.tightFor(width: 36, height: 36),
         padding: EdgeInsets.zero,
@@ -115,11 +126,14 @@ class _MainShellState extends State<MainShell> with WindowListener {
         highlightColor: Colors.white.withAlpha(0x3F),
         splashColor: Colors.white.withAlpha(0x5F),
       )
-    ].toRow().padding(vertical: 8, horizontal: 16).decorated(
-        color: AppTheme.lightBluePrimary,
-        border: Border.all(color: Colors.transparent, width: 0)).gestures(
-        onPanStart: (details) {
-          windowManager.startDragging();
-        });
+    ]
+        .toRow()
+        .padding(vertical: 8, horizontal: 16)
+        .decorated(
+            color: AppTheme.lightBluePrimary,
+            border: Border.all(color: Colors.transparent, width: 0))
+        .gestures(onPanStart: (details) {
+      windowManager.startDragging();
+    });
   }
 }
