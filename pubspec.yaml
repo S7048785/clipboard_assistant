@@ -22,6 +22,8 @@ dependencies:
   gap: ^3.0.1
   pasteboard: ^0.4.0
   flutter_animate: ^4.5.2
+  launch_at_startup: ^0.5.1
+  package_info_plus: ^9.0.0
 
 dev_dependencies:
   flutter_test:

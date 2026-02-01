@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:clipboard_assistant/widgets/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:launch_at_startup/launch_at_startup.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'theme/app_theme.dart';
@@ -11,6 +13,7 @@ import 'services/tray_service.dart';
 import 'services/settings_service.dart';
 
 void main() async {
+  // 确保初始化
   WidgetsFlutterBinding.ensureInitialized();
 
   // 必须先确保 window_manager 初始化
@@ -51,6 +54,16 @@ void main() async {
   // 初始化服务
   final clipboardService = ClipboardService();
   await clipboardService.init();
+
+  // 获取应用信息
+  PackageInfo packageInfo = await PackageInfo.fromPlatform();
+
+  // 设置开机自启
+  launchAtStartup.setup(
+    appName: packageInfo.appName,
+    appPath: Platform.resolvedExecutable,
+    packageName: 'dev.leanflutter.examples.launchatstartupexample', // 仅用于MSIX支持
+  );
 
   runApp(ClipboardAssistantApp(
     clipboardService: clipboardService,

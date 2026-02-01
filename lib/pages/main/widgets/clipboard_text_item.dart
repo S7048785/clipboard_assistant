@@ -51,8 +51,7 @@ class ClipboardTextItem extends StatelessWidget {
       ].toColumn(crossAxisAlignment: CrossAxisAlignment.start).expanded(),
       PopupMenuButton<String>(
         icon: const Icon(Icons.more_vert, size: 18, color: Colors.grey),
-        padding: EdgeInsets.zero,
-        offset: const Offset(0, 8),
+        offset: const Offset(0, 50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         onSelected: (value) {
           if (value == 'pin') {
@@ -71,12 +70,11 @@ class ClipboardTextItem extends StatelessWidget {
                   size: 18,
                   color: AppTheme.lightBluePrimary,
                 ),
-                const SizedBox(width: 8),
+                const Gap(8),
                 Text(item.isPinned ? '取消置顶' : '置顶'),
               ],
             ),
           ),
-          const PopupMenuDivider(),
           const PopupMenuItem(
             value: 'delete',
             child: Row(

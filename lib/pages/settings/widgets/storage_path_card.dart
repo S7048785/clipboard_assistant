@@ -59,8 +59,7 @@ class _StoragePathCardState extends State<StoragePathCard> {
           icon: const Icon(Icons.restore, size: 14),
           label: const Text('默认', style: TextStyle(fontSize: 12)),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.lightBlueSecondary,
-            foregroundColor: AppTheme.lightBluePrimary,
+            foregroundColor: AppTheme.lightBlueForeground,
             padding: const EdgeInsets.symmetric(vertical: 8),
           ),
         ).constrained(width: 70),

@@ -7,6 +7,9 @@ class AppTheme {
   static const Color lightBluePrimary = Color(0xFF87CEEB);
   static const Color lightBlueSecondary = Color(0xFFB0E0E6);
   static const Color lightBlueAccent = Color(0xFF00BFFF);
+  static const Color lightBlueBackground = Color(0xFFE6F7FF);
+  static const Color lightBlueForeground = Color(0xff0c6780);
+
 
   // 系统字体列表（优先级从高到低）
   static const List<String> fontFamilies = [
@@ -88,10 +91,14 @@ class AppTheme {
       backgroundColor: lightBluePrimary,
       foregroundColor: Colors.white,
     ),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.all(lightBluePrimary),
-      trackColor: WidgetStateProperty.all(lightBlueSecondary),
-    ),
+    // switchTheme: SwitchThemeData(
+    //   // 开关按钮颜色
+    //   thumbColor: WidgetStateProperty.all(lightBluePrimary),
+    //   // 开关轨道颜色
+    //   trackColor: WidgetStateProperty.all(lightBlueSecondary),
+    //   // 开关按钮选中颜色
+    //
+    // ),
     // 移除输入框焦点边框颜色
     focusColor: Colors.transparent,
     hoverColor: Colors.transparent,

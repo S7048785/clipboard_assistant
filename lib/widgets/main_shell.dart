@@ -44,12 +44,14 @@ class _MainShellState extends State<MainShell> with WindowListener {
   }
 
   void _toggleSearch() {
+    if (_isSettingsPage) {
+      _pageController.animateToPage(0,
+          duration: 300.ms, curve: Curves.easeInOut);
+    }
     setState(() {
       _showSearch = !_showSearch;
       // 切换到主页面时显示搜索
-      if (_showSearch && _isSettingsPage) {
         _isSettingsPage = false;
-      }
     });
   }
 
@@ -79,10 +81,8 @@ class _MainShellState extends State<MainShell> with WindowListener {
       Text(
         _isSettingsPage ? '设置' : '剪切板助手',
         style: const TextStyle(
-          fontFamily: 'Microsoft YaHei',
-          fontFamilyFallback: ['Microsoft YaHei', 'sans-serif'],
-          color: Colors.white,
           fontSize: 16,
+          color: Color(0xff4A4A4A),
           fontWeight: FontWeight.w600,
           decoration: TextDecoration.none,
         ),
@@ -114,7 +114,7 @@ class _MainShellState extends State<MainShell> with WindowListener {
             _isSettingsPage = !_isSettingsPage;
           });
           _pageController.animateToPage(
-            _isSettingsPage ? 0 : 1,
+            _isSettingsPage ? 1 : 0,
             duration: 300.ms,
             curve: Curves.easeInOut,
           );

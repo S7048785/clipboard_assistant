@@ -110,6 +110,7 @@ class ClipboardImageItem extends StatelessWidget {
         .padding(all: 10)
         .ripple(splashColor: Colors.grey.shade200, hoverColor: Colors.grey.shade100)
         .backgroundColor(Colors.white)
+        .clipRRect(all: 8)
         .gestures(onTap: onTap);
   }
 }

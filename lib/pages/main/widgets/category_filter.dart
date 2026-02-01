@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../../../theme/app_theme.dart';
 
 /// 分类类型
 enum ClipboardCategory { all, text, image }
 
-/// 分类筛选栏组件
-class CategoryFilter extends StatelessWidget {
+extension ClipboardCategoryExtension on ClipboardCategory {
+  int get index {
+    switch (this) {
+      case ClipboardCategory.all:
+        return 0;
+      case ClipboardCategory.text:
+        return 1;
+      case ClipboardCategory.image:
+        return 2;
+    }
+  }
+
+  static ClipboardCategory fromIndex(int index) {
+    switch (index) {
+      case 0:
+        return ClipboardCategory.all;
+      case 1:
+        return ClipboardCategory.text;
+      case 2:
+        return ClipboardCategory.image;
+      default:
+        return ClipboardCategory.all;
+    }
+  }
+}
+
+/// 分类筛选栏组件 (MD3 TabBar)
+class CategoryFilter extends StatefulWidget {
   final ClipboardCategory selectedCategory;
   final ValueChanged<ClipboardCategory> onCategorySelected;
 
@@ -18,30 +42,68 @@ class CategoryFilter extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return <Widget>[
-      _buildCategoryChip('全部', ClipboardCategory.all),
-      const Gap(8),
-      _buildCategoryChip('文本', ClipboardCategory.text),
-      const Gap(8),
-      _buildCategoryChip('图片', ClipboardCategory.image)
-    ].toRow().padding(horizontal: 12, vertical: 8).backgroundColor(Colors.white);
+  State<CategoryFilter> createState() => _CategoryFilterState();
+}
+
+class _CategoryFilterState extends State<CategoryFilter>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+    );
+    _tabController.index = widget.selectedCategory.index;
   }
 
-  Widget _buildCategoryChip(String label, ClipboardCategory category) {
-    final isSelected = selectedCategory == category;
-    return Text(
-      label,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        color: isSelected ? Colors.white : AppTheme.lightBluePrimary,
-        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-        fontSize: 13,
+  @override
+  void didUpdateWidget(CategoryFilter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedCategory != widget.selectedCategory) {
+      _tabController.index = widget.selectedCategory.index;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return TabBar(
+      controller: _tabController,
+      tabs: const [
+        Tab(text: '全部'),
+        Tab(text: '文本'),
+        Tab(text: '图片'),
+      ],
+      onTap: (index) {
+        widget.onCategorySelected(ClipboardCategoryExtension.fromIndex(index));
+      },
+      labelColor: colorScheme.onPrimaryContainer,
+      unselectedLabelColor: colorScheme.onSurfaceVariant,
+      labelStyle: theme.textTheme.labelLarge,
+      unselectedLabelStyle: theme.textTheme.labelLarge,
+      indicatorColor: colorScheme.primaryContainer,
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: Colors.transparent,
+      overlayColor: WidgetStateProperty.resolveWith<Color?>(
+        (states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primaryContainer.withAlpha(0x4D);
+          }
+          return colorScheme.onSurfaceVariant.withAlpha(0x1F);
+        },
       ),
-    ).padding(vertical: 8).decorated(color: isSelected
-        ? AppTheme.lightBluePrimary
-        : AppTheme.lightBlueSecondary.withAlpha(0x3F), borderRadius: BorderRadius.circular(8)).gestures(
-      onTap: () => onCategorySelected(category),
-    ).expanded();
+      splashBorderRadius: BorderRadius.circular(8),
+    ).backgroundColor(Colors.white);
   }
 }
