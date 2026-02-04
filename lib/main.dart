@@ -33,6 +33,8 @@ void main() async {
     maximumSize: Size(350, 800),
     // 窗口是否始终在最前面
     center: true,
+    // 从任务栏中隐藏窗口
+    skipTaskbar: true,
     titleBarStyle: TitleBarStyle.hidden,
     backgroundColor: Colors.transparent,
     // 下面这行让窗口变成无边框
